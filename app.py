@@ -175,9 +175,12 @@ def uart_listener():
             with serial.Serial('COM3', 115200, timeout=1) as ser:
                 active_ser = ser
                 if stm_connected is not True:
-                    print("STM32 połączone na COM3")
+                    print("STM32 connected on COM3")
                     stm_connected = True
-                    sendAllMetaData()
+                    if current_media["title"]:
+                        sendAllMetaData()
+                    else:
+                        print("No data to send")
 
                 while True:
                     if ser.in_waiting > 0:
@@ -185,7 +188,7 @@ def uart_listener():
                         
                         # Obsługa wybudzenia pilota ze sleepa (przycisk BTN_5 lub dedykowany komunikat)
                         if line == "WAKE_UP" or line == "BTN_5":
-                            print("STM32 -> WAKE_UP! Wysyłam pełny resync...")
+                            print("STM32 -> WAKE_UP Full resync")
                             sendAllMetaData()
                             
                         elif line in ACTIONS:
@@ -199,13 +202,13 @@ def uart_listener():
             active_ser = None
             # Wypisz komunikat tylko raz przy zmianie stanu na rozłączony
             if stm_connected is not False:
-                print("STM32 odłączone (oczekiwanie na COM3...)")
+                print("STM32 disconnected (waiting for COM3...)")
                 stm_connected = False
             time.sleep(2)
 
         except Exception as e:
             active_ser = None
-            print(f"Nieoczekiwany błąd UART: {e}")
+            print(f"Unexpected error UART: {e}")
             stm_connected = False
             time.sleep(2)
 if __name__ == "__main__":
